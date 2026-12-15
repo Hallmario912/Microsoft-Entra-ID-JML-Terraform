@@ -61,6 +61,11 @@ variable "users" {
       given_name   = "Marcus"
       surname      = "Hall"
     }
+    "desirae.jackson" = {
+      display_name = "Desirae Jackson"
+      given_name   = "Desirae"
+      surname      = "Jackson"
+    }
   }
 }
 

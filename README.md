@@ -23,6 +23,36 @@ The workflow checks formatting, initializes Terraform without configuring a back
 
 [Successful GitHub Actions run](https://github.com/Hallmario912/Project-18-M365-Terraform/actions/runs/47946412126) · [Lab screenshots](./screenshots/)
 
+### User provisioning
+
+Terraform provisioned 11 lab users in Microsoft Entra ID during the initial
+deployment. A follow-up deployment added Desirae Jackson, bringing the total
+to **12 new lab users**. The same deployment added her as a direct member of
+[Area813 sales](#area813-sales-members).
+
+![Desirae Jackson listed as a member user in Microsoft Entra ID](./screenshots/added%20new%20user%20.png)
+
+### Area813 sales and DevOps groups
+
+Terraform created **Area813 sales** and **DevOps** as Microsoft Entra ID security
+groups with assigned membership. The Entra groups list shows both groups after
+deployment.
+
+![Microsoft Entra groups list showing Area813 sales and DevOps as security groups with assigned membership](./screenshots/groups%20added.png)
+
+#### Area813 sales members
+
+The group has five direct members: Desirae Jackson, Marcus Hall, Michael Jordan,
+Steve Rogers, and Tony Stark.
+
+![Area813 sales direct members in Microsoft Entra ID](./screenshots/Area813%20members.png)
+
+#### DevOps members
+
+The group has three direct members: Justin Timberlake, Paula Patton, and Shelly Long.
+
+![DevOps direct members in Microsoft Entra ID](./screenshots/DevOps%20members.png)
+
 ### Screenshot 1
 
 ![Project 18 lab evidence 1](./screenshots/image%2820261207-224411%29.webp)

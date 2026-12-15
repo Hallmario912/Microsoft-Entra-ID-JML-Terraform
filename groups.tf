@@ -15,3 +15,36 @@ resource "azuread_group_member" "jordan" {
   group_object_id  = azuread_group.lab[each.key].object_id
   member_object_id = azuread_user.jordan.object_id
 }
+
+resource "azuread_group" "team" {
+  for_each = {
+    sales  = "Area813 sales"
+    devops = "DevOps"
+  }
+
+  display_name     = each.value
+  security_enabled = true
+}
+
+locals {
+  team_by_alias = {
+    "steve.rogers"      = "sales"
+    "tony.stark"        = "sales"
+    "marcus.hall"       = "sales"
+    "michael.jordan"    = "sales"
+    "desirae.jackson"   = "sales"
+    "paula.patton"      = "devops"
+    "justin.timberlake" = "devops"
+    "shelly.long"       = "devops"
+  }
+}
+
+resource "azuread_group_member" "team" {
+  for_each = {
+    for alias, team in local.team_by_alias : alias => team
+    if contains(keys(local.managed_users), alias)
+  }
+
+  group_object_id  = azuread_group.team[each.value].object_id
+  member_object_id = azuread_user.user[each.key].object_id
+}
