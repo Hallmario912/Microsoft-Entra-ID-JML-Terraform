@@ -20,6 +20,7 @@ resource "azuread_group" "team" {
   for_each = {
     sales  = "Area813 sales"
     devops = "DevOps"
+    it     = "IT"
   }
 
   display_name     = each.value
@@ -31,11 +32,11 @@ locals {
     "steve.rogers"      = "sales"
     "tony.stark"        = "sales"
     "marcus.hall"       = "sales"
-    "michael.jordan"    = "sales"
-    "desirae.jackson"   = "sales"
     "paula.patton"      = "devops"
     "justin.timberlake" = "devops"
     "shelly.long"       = "devops"
+    "desirae.jackson"   = "it"
+    "britney.spears"    = "it"
   }
 }
 
