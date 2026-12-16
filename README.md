@@ -1,5 +1,7 @@
 # Project 18 · Microsoft 365 Terraform Lab
 
+![Microsoft Entra ID Joiner–Mover–Leaver Terraform lab](./entra-jml-thumbnail.png)
+
 This lab uses Terraform to define Microsoft Entra ID groups for a Microsoft 365 environment. A GitHub Actions workflow checks the Terraform configuration on each push.
 
 ## Repository layout
@@ -23,25 +25,63 @@ The workflow checks formatting, initializes Terraform without configuring a back
 
 [Successful GitHub Actions run](https://github.com/Hallmario912/Project-18-M365-Terraform/actions/runs/47946412126) · [Lab screenshots](./screenshots/)
 
-### Screenshot 1
+### User provisioning
 
-![Project 18 lab evidence 1](./screenshots/image%2820261207-224411%29.webp)
+Terraform provisioned 11 lab users in Microsoft Entra ID during the initial
+deployment. A follow-up deployment added Desirae Jackson, bringing the total
+to **12 new lab users**. The same deployment added her as a direct member of
+[Area813 sales](#area813-sales-members).
 
-### Screenshot 2
+![Desirae Jackson listed as a member user in Microsoft Entra ID](./screenshots/added%20new%20user%20.png)
 
-![Project 18 lab evidence 2](./screenshots/image%2820261207-225653%29.webp)
+### Area813 sales and DevOps groups
 
-### Screenshot 3
+Terraform created **Area813 sales** and **DevOps** as Microsoft Entra ID security
+groups with assigned membership. The Entra groups list shows both groups after
+deployment.
 
-![Project 18 lab evidence 3](./screenshots/image%2820261207-231317%29.webp)
+![Microsoft Entra groups list showing Area813 sales and DevOps as security groups with assigned membership](./screenshots/groups%20added.png)
 
-### Screenshot 4
+#### Area813 sales members
 
-![Project 18 lab evidence 4](./screenshots/image%2820261207-231557%29.png)
+At group creation, the five direct members were Desirae Jackson, Marcus Hall,
+Michael Jordan, Steve Rogers, and Tony Stark.
 
-### Screenshot 5
+![Area813 sales direct members in Microsoft Entra ID](./screenshots/Area813%20members.png)
 
-![Project 18 lab evidence 5](./screenshots/image%2820261207-234829%29.webp)
+#### DevOps members
+
+The group has three direct members: Justin Timberlake, Paula Patton, and Shelly Long.
+
+![DevOps direct members in Microsoft Entra ID](./screenshots/DevOps%20members.png)
+
+### Mover transfer to IT
+
+Terraform moved Desirae Jackson from **Area813 sales** to the new **IT**
+security group. After the transfer, the Area813 sales direct member list shows
+four members, and the IT direct member list shows Desirae Jackson and Britney
+Spears.
+
+![Area813 sales direct members after Desirae Jackson transferred to IT](./screenshots/desirae%20moved%20from%20Area813.png)
+
+![Desirae Jackson and Britney Spears listed as direct members of IT](./screenshots/IT%20members.png)
+
+### Leaver offboarding
+
+Terraform blocked sign-in for Michael Jordan and Jason Statham by setting
+`account_enabled = false` in [`users.tf`](./users.tf). Both user records remain
+in Microsoft Entra ID as disabled accounts. [`groups.tf`](./groups.tf) removed
+Michael's direct membership in Area813 sales. Jason had no direct group
+memberships. Microsoft Graph confirmed session revocation for both users.
+
+![Terraform configuration showing both leaver accounts set to disabled](./screenshots/leavers.png)
+
+The Microsoft Entra admin center shows **Disabled** under Account status for
+both users after offboarding.
+
+![Michael Jordan's account status is Disabled in Microsoft Entra ID](./screenshots/michael%20disabled.png)
+
+![Jason Statham's account status is Disabled in Microsoft Entra ID](./screenshots/jason%20disabled.png)
 
 ## Multi-user provisioning
 

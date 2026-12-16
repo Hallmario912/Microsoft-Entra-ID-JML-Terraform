@@ -1,9 +1,10 @@
 variable "users" {
   description = "Users to create, keyed by unique sign-in alias."
   type = map(object({
-    display_name = string
-    given_name   = string
-    surname      = string
+    display_name    = string
+    given_name      = string
+    surname         = string
+    account_enabled = optional(bool, true)
   }))
   default = {
     "corey.clark" = {
@@ -37,14 +38,16 @@ variable "users" {
       surname      = "Patton"
     }
     "michael.jordan" = {
-      display_name = "Michael Jordan"
-      given_name   = "Michael"
-      surname      = "Jordan"
+      display_name    = "Michael Jordan"
+      given_name      = "Michael"
+      surname         = "Jordan"
+      account_enabled = false
     }
     "jason.statham" = {
-      display_name = "Jason Statham"
-      given_name   = "Jason"
-      surname      = "Statham"
+      display_name    = "Jason Statham"
+      given_name      = "Jason"
+      surname         = "Statham"
+      account_enabled = false
     }
     "steve.rogers" = {
       display_name = "Steve Rogers"
@@ -60,6 +63,11 @@ variable "users" {
       display_name = "Marcus Hall"
       given_name   = "Marcus"
       surname      = "Hall"
+    }
+    "desirae.jackson" = {
+      display_name = "Desirae Jackson"
+      given_name   = "Desirae"
+      surname      = "Jackson"
     }
   }
 }
@@ -95,7 +103,7 @@ resource "azuread_user" "user" {
   surname               = each.value.surname
   password              = random_password.initial[each.key].result
   force_password_change = true
-  account_enabled       = true
+  account_enabled       = each.value.account_enabled
 }
 
 output "initial_passwords" {
