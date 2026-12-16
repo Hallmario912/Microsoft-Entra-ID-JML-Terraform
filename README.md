@@ -1,12 +1,37 @@
-# Project 18 · Microsoft 365 Terraform Lab
+# Project 18 · Microsoft Entra ID — Automated Identity Lifecycle Management with Terraform
 
 ![Microsoft Entra ID Joiner–Mover–Leaver Terraform lab](./entra-jml-thumbnail.png)
 
-This lab uses Terraform to define Microsoft Entra ID groups for a Microsoft 365 environment. A GitHub Actions workflow checks the Terraform configuration on each push.
+This lab demonstrates Joiner–Mover–Leaver (JML) identity lifecycle management in Microsoft Entra ID using Terraform. It covers user provisioning, assigned security group membership, departmental transfers, account disabling, and Microsoft Graph session revocation. GitHub Actions validates the Terraform configuration on each push.
+
+## Project objectives
+
+- Manage user identities and group memberships as infrastructure as code.
+- Demonstrate onboarding, departmental access changes, and offboarding.
+- Apply identity security controls and protect sensitive Terraform state.
+- Validate configuration changes through continuous integration and verify deployed results in Microsoft Entra ID.
+
+## Deployment results
+
+| Lifecycle operation | Verified lab result |
+| --- | --- |
+| Joiner | 12 lab users provisioned across two deployments |
+| Group management | 3 assigned security groups created: Area813 sales, DevOps, and IT |
+| Mover | Desirae Jackson transferred from Sales to IT |
+| Leaver | 2 accounts disabled; sessions revoked for both; Michael removed from Sales |
+| CI | Terraform formatting, initialization, and validation checks passed |
+
+## Security controls
+
+- Unique 24-character initial passwords with mandatory change at first sign-in.
+- Explicit group membership changes to align access with departmental assignments.
+- Sign-in blocked for departing users, with applicable direct group membership removed and sessions revoked through Microsoft Graph.
+- Sensitive Terraform state and initial passwords must be protected using encrypted, access-controlled storage and secure distribution channels.
 
 ## Repository layout
 
-- `groups.tf` contains the group definitions.
+- `users.tf` defines multi-user provisioning, account status, and initial password generation.
+- `groups.tf` contains the group definitions and assigned memberships.
 - `main.tf` and `versions.tf` contain the rest of the Terraform configuration.
 - `.terraform.lock.hcl` records the selected provider versions and checksums.
 - `.github/workflows/terraform.yml` runs the Terraform checks.
@@ -110,6 +135,12 @@ that has already been committed.
 If these accounts already exist in the tenant, do not apply with a fresh state:
 import the existing users into the Terraform state first, or Terraform will
 attempt to create duplicate accounts.
+
+## FinOps and resource retention
+
+The lab uses unlicensed directory identities and security groups without provisioning Azure compute resources or Microsoft 365 mailboxes. This limits infrastructure and licensing requirements; no measured cost figure is claimed.
+
+The lab identities and groups are retained for planned follow-up identity and access management testing. The two offboarded accounts remain disabled. Future services or premium identity features may introduce separate licensing or resource costs.
 
 ## Deprovision the multi-user accounts
 
