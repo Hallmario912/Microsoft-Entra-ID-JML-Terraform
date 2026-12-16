@@ -1,5 +1,7 @@
 # Project 18 · Microsoft 365 Terraform Lab
 
+![Microsoft Entra ID Joiner–Mover–Leaver Terraform lab](./entra-jml-thumbnail.png)
+
 This lab uses Terraform to define Microsoft Entra ID groups for a Microsoft 365 environment. A GitHub Actions workflow checks the Terraform configuration on each push.
 
 ## Repository layout
