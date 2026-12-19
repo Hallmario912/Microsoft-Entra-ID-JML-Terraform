@@ -2,22 +2,20 @@ variable "tenant_domain" {
   type = string
 }
 
-resource "random_password" "jordan" {
-  length           = 24
-  min_upper        = 2
-  min_lower        = 2
-  min_numeric      = 2
-  min_special      = 2
-  override_special = "!#%*+-_"
+# Retire the standalone identity from the earlier lab without deleting it
+# if it is still managed by an existing Terraform state.
+removed {
+  from = azuread_user.jordan
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-resource "azuread_user" "jordan" {
-  display_name          = "P18 Jordan Ellis"
-  user_principal_name   = "p18-jordan-ellis@${var.tenant_domain}"
-  mail_nickname         = "p18-jordan-ellis"
-  department            = "Operations"
-  usage_location        = "US"
-  account_enabled       = false
-  password              = random_password.jordan.result
-  force_password_change = true
+removed {
+  from = random_password.jordan
+
+  lifecycle {
+    destroy = false
+  }
 }
