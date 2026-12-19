@@ -1,19 +1,19 @@
-resource "azuread_group" "lab" {
-  for_each = {
-    support    = "P18-Support"
-    operations = "P18-Operations"
-    licensing  = "P18-License-Ready"
-  }
+# Retire the earlier standalone lab groups and memberships without deleting
+# any objects that might still exist in an older state.
+removed {
+  from = azuread_group_member.jordan
 
-  display_name     = each.value
-  security_enabled = true
+  lifecycle {
+    destroy = false
+  }
 }
 
-resource "azuread_group_member" "jordan" {
-  for_each = toset([])
+removed {
+  from = azuread_group.lab
 
-  group_object_id  = azuread_group.lab[each.key].object_id
-  member_object_id = azuread_user.jordan.object_id
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "azuread_group" "team" {
