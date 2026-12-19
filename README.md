@@ -32,7 +32,8 @@ This lab demonstrates Joiner–Mover–Leaver (JML) identity lifecycle managemen
 
 - `users.tf` defines multi-user provisioning, account status, and initial password generation.
 - `groups.tf` contains the group definitions and assigned memberships.
-- `main.tf` and `versions.tf` contain the rest of the Terraform configuration.
+- `main.tf` defines the tenant domain input and safeguards the retirement of an earlier standalone test identity.
+- `versions.tf` defines Terraform and provider version requirements.
 - `.terraform.lock.hcl` records the selected provider versions and checksums.
 - `.github/workflows/terraform.yml` runs the Terraform checks.
 
@@ -56,6 +57,8 @@ Terraform provisioned 11 lab users in Microsoft Entra ID during the initial
 deployment. A follow-up deployment added Desirae Jackson, bringing the total
 to **12 new lab users**. The same deployment added her as a direct member of
 [Area813 sales](#area813-sales-members).
+
+Corey Clark and Dania Jackson were intentionally left without departmental group assignments. Account provisioning and departmental access are managed independently, so not every provisioned identity needs a team assignment.
 
 ![Desirae Jackson listed as a member user in Microsoft Entra ID](./screenshots/added%20new%20user%20.png)
 
@@ -97,7 +100,7 @@ Terraform blocked sign-in for Michael Jordan and Jason Statham by setting
 `account_enabled = false` in [`users.tf`](./users.tf). Both user records remain
 in Microsoft Entra ID as disabled accounts. [`groups.tf`](./groups.tf) removed
 Michael's direct membership in Area813 sales. Jason had no direct group
-memberships. Microsoft Graph confirmed session revocation for both users.
+memberships. As a separate offboarding step, session revocation was performed through Microsoft Graph for both users. The exact command was not retained in the lab documentation. This is a documented manual Graph step outside the Terraform configuration.
 
 ![Terraform configuration showing both leaver accounts set to disabled](./screenshots/leavers.png)
 
@@ -110,6 +113,8 @@ both users after offboarding.
 
 ## Multi-user provisioning
 
+**Review the plan before every apply.** The `provision_users` variable defaults to `false`; applying without explicitly enabling it against an existing lab state can plan to remove all managed lab users. Confirm that the plan matches the intended lifecycle operation before applying.
+
 `users.tf` provisions the users in its `users` map in the tenant domain supplied
 through the existing `tenant_domain` variable. It generates a unique 24-character
 initial password for each account and requires a password change at first
@@ -121,8 +126,8 @@ tenant, and review the plan before applying:
 
 ```powershell
 terraform init
-terraform plan -var="tenant_domain=<verified-domain>" -var="provision_users=true"
-terraform apply -var="tenant_domain=<verified-domain>" -var="provision_users=true"
+terraform plan -out="jml.tfplan" -var="tenant_domain=<verified-domain>" -var="provision_users=true"
+terraform apply "jml.tfplan"
 ```
 
 After applying, retrieve the passwords locally with
@@ -136,6 +141,12 @@ If these accounts already exist in the tenant, do not apply with a fresh state:
 import the existing users into the Terraform state first, or Terraform will
 attempt to create duplicate accounts.
 
+## Legacy configuration cleanup
+
+The current JML demonstration is scoped to the 12 users and three departmental security groups documented above. A separate standalone test identity and its earlier lab groups (`P18-Support`, `P18-Operations`, and `P18-License-Ready`) were retired from the active configuration after the demonstration. The License-Ready group was a historical eligibility marker; it did not assign Microsoft 365 licenses.
+
+The Terraform `removed` blocks use `destroy = false` so an existing state can stop tracking those older resources without deleting them from Entra ID. This repository cleanup did not change the tenant or its Terraform state. Before using an older state, review the plan and verify which legacy objects are still present. Confirm that no unintended deletions are planned.
+
 ## FinOps and resource retention
 
 The lab uses unlicensed directory identities and security groups without provisioning Azure compute resources or Microsoft 365 mailboxes. This limits infrastructure and licensing requirements; no measured cost figure is claimed.
@@ -146,13 +157,12 @@ The lab identities and groups are retained for planned follow-up identity and ac
 
 Use the same Terraform state that provisioned the users. Setting
 `provision_users` to `false` and applying removes the users and generated
-password resources managed by `users.tf`, while leaving the lab groups and
-the separate `azuread_user.jordan` resource intact:
+password resources managed by `users.tf` and their assigned departmental memberships, while leaving the three departmental groups intact:
 
 ```powershell
-terraform plan -var="tenant_domain=<verified-domain>" -var="provision_users=false"
-terraform apply -var="tenant_domain=<verified-domain>" -var="provision_users=false"
+terraform plan -out="deprovision.tfplan" -var="tenant_domain=<verified-domain>" -var="provision_users=false"
+terraform apply "deprovision.tfplan"
 ```
 
-Review the plan to confirm it targets only the multi-user accounts. Do not
+Review the plan to confirm that only the intended user accounts, password resources and their departmental memberships will be removed, with any legacy state retirement explicitly shown as non-destructive. Do not
 re-enable `provision_users` unless you intend to create those accounts again.
